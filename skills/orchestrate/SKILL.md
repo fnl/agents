@@ -18,13 +18,13 @@ Install this skill in the harness's user-level skill directory to invoke it from
 - Run stages in order; do not mark a stage complete without its evidence. Preserve unrelated changes; never reset, stash, clean, or delete existing work to proceed.
 - Only the orchestrator commits or pushes. Never push without explicit human approval for this branch and scope; an earlier explicit approval counts. Never merge or modify the base branch directly.
 
-## Present plans and requests with Plannotator
+## Agent sessions
 
-Use Plannotator whenever presenting a plan to the user, and its Inbox for clarification, test-seam agreement, scope decisions, blockers, and push-approval requests. Keep this integration here; do not add dependencies to `implement`.
-Inspect the installed tools and `plannotator --help` / `plannotator inbox --help`; follow the [Inbox documentation](https://plannotator.ai/docs/reference/inbox/). Prefer the available integration; otherwise use `plannotator inbox call <action> -` with structured input. If a local Inbox must be started, use `plannotator inbox --background` and report its address.
-Present the versioned plan through the available plan-review/annotation interface or as an annotatable Inbox attachment. Include the issue, acceptance criteria, and decisions needed. Send requests with `send_message` in one task-specific Inbox thread, using `:::question` blocks for decisions and `:::action` only for actions the user must perform elsewhere; save thread/message identifiers in the handoff.
-Receive replies through the integration, or use `read_thread` when automatic delivery is unavailable. Continue independent work while waiting; keep dependent stages blocked until required answers arrive. Unanswered, skipped, or timed-out requests are not approval. Plan approval never implies push approval.
-Incorporate annotations and decisions into the issue and implementation handoff before coding; present materially revised plans again. If Plannotator is missing or unreachable, report that and present the same plan/requests in chat, preserving all approval gates. Do not claim delivery to Inbox without a successful result.
+Use herdr-core (`hc`) for the independent implementation and review sessions. Read `hc --skill` before launching agents and follow its current launch, readiness, communication, and cleanup guidance.
+
+Check `hc templates` for a suitable role; otherwise use an installed interactive coding agent. Launch with `hc run --bg`, a distinct name, the absolute worktree as `--cwd`, and the first task in the launch command. Check that the first message was sent; if not, inspect the terminal and resolve readiness before sending it. Keep sessions interactive and available for follow-up.
+
+When running inside an hc terminal, ask workers to report to the orchestrator's terminal ID. Otherwise, wait for each named terminal with `hc wait` and read its result with `hc read`. Inspect blocked or failed sessions and report any unresolved blocker. Clean up only terminals started for this task, after their work and follow-ups are complete; never stop or restart the shared hc server.
 
 ## 1. Discover the project
 
@@ -39,7 +39,7 @@ If absent or ambiguous, ask for the local path; do not silently clone or select 
 Read repository instructions, relevant code, tests, and check commands. Establish scope, observable acceptance criteria, implementation steps, and required verification commands; record inapplicable checks with reasons.
 Reuse the supplied issue or search for an existing matching issue before creating one. Create or update its implementation plan using `gh issue` or the available GitHub integration, preserving unrelated issue content.
 Read [implement](../implement/SKILL.md) and [tdd](../tdd/SKILL.md). Agree test seams with the user when new tests are needed unless already explicitly agreed; resolve material ambiguity before implementation.
-Confirm the intended base branch and record the fetched remote base commit. Record a retry budget: at most three implementation/check/review cycles by default.
+Before creating an implementation worktree, confirm the intended base when it is not explicit. If the current checkout is on a non-default branch, do not assume the GitHub default; ask whether the current branch/commit is the intended base. Fetch and record the confirmed commit. Record a retry budget: at most three implementation/check/review cycles by default.
 
 **Done:** plan presented through Plannotator (or the reported chat fallback); issue URL, acceptance criteria, scope, applicable standards, verification commands, user feedback, and any required seam agreement recorded, with required decisions resolved.
 
@@ -53,7 +53,7 @@ Verify the worktree root, branch, clean status, and starting commit; retain the 
 
 ## 4. Delegate implementation
 
-Start a fresh session of an installed coding agent inside the worktree. Inspect its command help for supported invocation options; do not assume Pi, Codex, or Claude Code share flags or session controls.
+Start a fresh session of an installed coding agent inside the worktree using [Agent sessions](#agent-sessions). Inspect its command help for supported invocation options; do not assume Pi, Codex, or Claude Code share flags or session controls.
 Pass the issue/plan, acceptance criteria, absolute worktree and skill paths, project rules, and check commands. Require the implementation session to invoke `implement` before coding and use `tdd` where applicable. If the harness lacks a skill invocation mechanism, require it to load and execute the linked `implement/SKILL.md` directly; if unavailable, stop and report the blocker.
 Tell the implementer to leave changes uncommitted and report changed files, checks, and blockers; the orchestrator owns review checkpoints and the independent review below.
 If sessions cannot be launched, provide the exact working directory and handoff prompt for the human to start one; pause dependent work. Do not substitute self-review for independence.
@@ -70,7 +70,7 @@ After checks pass, stage only task changes and create a local checkpoint commit 
 
 ## 6. Independently review and iterate
 
-Start a fresh review session in the worktree using [code-review](../code-review/SKILL.md). Supply the recorded base commit, current commit, issue contents, standards paths, and check results; require read-only review of the full task diff.
+Start a fresh review session in the worktree using [Agent sessions](#agent-sessions) and [code-review](../code-review/SKILL.md). Supply the recorded base commit, current commit, issue contents, standards paths, and check results; require read-only review of the full task diff.
 Use the project's issue-tracker instructions when present; otherwise supply the fetched GitHub issue as the spec and the GitHub access method explicitly, without requiring project scaffolding.
 Preserve `code-review`'s separate Standards and Spec reports. Where native sub-agents are unavailable, use separate fresh ordinary sessions for its two axes, sequentially if necessary, then aggregate their reports.
 Send actionable findings to the implementation session. Repeat verification, local commits, and fresh review after changes; never reuse a passing review for changed content.

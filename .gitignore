@@ -1,2 +1,4 @@
 # Claude skills synced
 /skills/synced
+# local npm skills lock file
+/.skill-lock.json
