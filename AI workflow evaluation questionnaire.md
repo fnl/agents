@@ -1,5 +1,7 @@
 # AI workflow evaluation questionnaire
 
+Use these questions to establish whether improving an AI workflow is worth the effort; pair them with the [[GenAI questions checklist]] to test whether generative AI fits the task's requirements.
+
 ## Discovery questions
 
 | Discovery question | To establish |
